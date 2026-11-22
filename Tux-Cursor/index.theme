@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=Tux-Cursor
+Comment=High-contrast Tux Linux penguin cursor theme for GNOME and Xcursor
+Inherits=Adwaita
