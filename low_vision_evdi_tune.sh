@@ -2,9 +2,6 @@
 set -euo pipefail
 
 BACKUP_FILE="${HOME}/.config/low-vision-setup-backup/gnome_evdi_backup.txt"
-ICONS_DIR="${HOME}/.local/share/icons"
-THEME_NAME="Tux-Cursor"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # 20/70 low-vision + EVDI/DisplayLink defaults
 # Screen magnifier and pointer locator remain disabled to prevent framebuffer flicker
@@ -16,7 +13,6 @@ KEYS=(
   "org.gnome.desktop.interface color-scheme"
   "org.gnome.desktop.interface text-scaling-factor"
   "org.gnome.desktop.interface cursor-size"
-  "org.gnome.desktop.interface cursor-theme"
   "org.gnome.settings-daemon.plugins.color night-light-enabled"
   "org.gnome.settings-daemon.plugins.color night-light-temperature"
 )
@@ -54,19 +50,6 @@ show_info() {
   done
 }
 
-install_tux_theme() {
-  local src="${1:-${SCRIPT_DIR}/Tux-Cursor}"
-  if [[ ! -d "${src}/cursors" ]]; then
-    echo "Skipping cursor install: '${src}' does not contain a cursors/ directory." >&2
-    return 0
-  fi
-  rm -rf "${ICONS_DIR}/${THEME_NAME}"
-  mkdir -p "${ICONS_DIR}/${THEME_NAME}"
-  cp -r "${src}/." "${ICONS_DIR}/${THEME_NAME}/"
-  gsettings set org.gnome.desktop.interface cursor-theme "${THEME_NAME}"
-  echo "Installed and activated '${THEME_NAME}' from ${src}"
-}
-
 apply_settings() {
   backup_settings
   gsettings set org.gnome.desktop.a11y.applications screen-magnifier-enabled false 2>/dev/null || true
@@ -76,13 +59,12 @@ apply_settings() {
   gsettings set org.gnome.desktop.interface cursor-size "${CURSOR_SIZE}"
   gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled true
   gsettings set org.gnome.settings-daemon.plugins.color night-light-temperature "${NIGHT_LIGHT_TEMP}"
-  install_tux_theme "${1:-}"
-  echo "Applied low-vision GNOME settings (text=${TEXT_SCALING_FACTOR}x, cursor=${CURSOR_SIZE}px, theme=${THEME_NAME}, night-light=${NIGHT_LIGHT_TEMP}K)"
+  echo "Applied low-vision GNOME settings (text=${TEXT_SCALING_FACTOR}x, cursor=${CURSOR_SIZE}px, night-light=${NIGHT_LIGHT_TEMP}K)"
 }
 
 case "${1:-}" in
   --info)    show_info ;;
   --restore) restore_settings ;;
-  -h|--help) echo "Usage: $0 [path/to/Tux-Cursor-dir] | --info | --restore" ;;
-  *)         apply_settings "${1:-}" ;;
+  -h|--help) echo "Usage: $0 [--info | --restore]" ;;
+  *)         apply_settings ;;
 esac
